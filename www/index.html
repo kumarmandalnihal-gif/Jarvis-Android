@@ -1,0 +1,405 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS ULTIMATE</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+  body {
+    background: radial-gradient(circle at top, #0c1f3d, #050912);
+    color: #e2e8f0; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; padding: 12px;
+  }
+  .top-bar {
+    width: 100%; max-width: 520px; display: flex; align-items: center;
+    justify-content: space-between; margin-bottom: 8px; gap: 6px;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .orb {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: radial-gradient(circle, #60a5fa, #1d4ed8 65%, #091326);
+    box-shadow: 0 0 18px #3b82f6; animation: pulse 2.2s infinite ease-in-out;
+  }
+  .orb.live-active {
+    background: radial-gradient(circle, #34d399, #059669 65%, #064e3b);
+    box-shadow: 0 0 25px #10b981;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+  h1 { font-size: 1.05rem; letter-spacing: 0.5px; color: #f8fafc; }
+  .controls {
+    width: 100%; max-width: 520px; display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;
+  }
+  select, .pill-btn {
+    padding: 7px 9px; border-radius: 10px; border: 1px solid #1e3a5f;
+    background: #0f1c2e; color: #fff; font-size: 0.8rem; cursor: pointer;
+  }
+  select { flex: 1; min-width: 135px; font-weight: 600; }
+  .pill-btn.active { background: #1d4ed8; border-color: #60a5fa; }
+  .pill-btn.live-on { background: #059669; border-color: #34d399; font-weight: bold; }
+  .pill-btn.danger { background: #b91c1c; border-color: #ef4444; }
+
+  #musicBox {
+    width: 100%; max-width: 520px; display: none; margin-bottom: 8px;
+    background: #091322; border: 1px solid #2563eb; border-radius: 12px; padding: 8px; text-align: center;
+  }
+  #musicBox audio { width: 100%; margin-top: 6px; }
+
+  .chips {
+    width: 100%; max-width: 520px; display: flex; gap: 6px; overflow-x: auto;
+    padding-bottom: 6px; margin-bottom: 6px;
+  }
+  .chip {
+    background: #132540; border: 1px solid #284878; color: #93c5fd;
+    padding: 5px 10px; border-radius: 16px; font-size: 0.76rem; white-space: nowrap; cursor: pointer;
+  }
+
+  .chat-box {
+    width: 100%; max-width: 520px; flex: 1;
+    background: rgba(13, 25, 43, 0.9); border: 1px solid #1e3a5f; border-radius: 14px;
+    padding: 12px; overflow-y: auto; max-height: 48vh; min-height: 220px;
+    display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px;
+  }
+  .msg {
+    padding: 10px 12px; border-radius: 12px; max-width: 86%;
+    line-height: 1.45; font-size: 0.92rem; white-space: pre-wrap;
+  }
+  .user-msg { align-self: flex-end; background: #2563eb; color: #fff; border-bottom-right-radius: 2px; }
+  .bot-msg { align-self: flex-start; background: #16263d; color: #e2e8f0; border: 1px solid #284268; border-bottom-left-radius: 2px; }
+  .msg-actions { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .mini-btn {
+    background: #0f172a; color: #93c5fd; border: 1px solid #334155;
+    padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; text-decoration: none;
+  }
+
+  .input-area { width: 100%; max-width: 520px; display: flex; gap: 6px; }
+  input[type="text"] {
+    flex: 1; padding: 11px; border-radius: 10px; border: 1px solid #334155;
+    background: #0f1c2e; color: #fff; font-size: 0.95rem;
+  }
+  button.action {
+    padding: 11px 14px; border: none; border-radius: 10px;
+    background: #2563eb; color: #fff; font-weight: 600; cursor: pointer;
+  }
+  button.mic { background: #0d9488; }
+</style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="brand">
+      <div class="orb" id="orb"></div>
+      <h1>JARVIS ULTIMATE</h1>
+    </div>
+    <div style="display:flex;gap:5px;">
+      <button id="wakeBtn" class="pill-btn" onclick="toggleWakeMode()">👂 Hey JARVIS: OFF</button>
+      <button id="liveBtn" class="pill-btn" onclick="toggleLiveMode()">🎙️ Live: OFF</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <select id="mode">
+      <option value="qwen">Qwen Local AI (Offline)</option>
+      <option value="offline">Offline Super Tools</option>
+      <option value="gemini">Gemini AI (Online)</option>
+    </select>
+    <button id="voiceStyleBtn" class="pill-btn active" onclick="toggleVoiceStyle()">🤖 Deep Voice</button>
+    <button class="pill-btn" onclick="toggleFlashlight()">🔦 Torch</button>
+    <button class="pill-btn" onclick="checkBatteryInfo()">🔋 Battery</button>
+    <button class="pill-btn" onclick="toggleMusicPlayer()">🎵 Music</button>
+    <button id="voiceToggle" class="pill-btn active" onclick="toggleAutoVoice()">🔊</button>
+    <button class="pill-btn danger" onclick="clearChat()">🗑️</button>
+  </div>
+
+  <div id="musicBox">
+    <div style="font-size:0.85rem; font-weight:bold; color:#93c5fd; margin-bottom:4px;">🎵 JARVIS Audio Music Player</div>
+    <audio id="audioPlayer" controls>
+      <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mp3">
+    </audio>
+    <div style="margin-top:6px;">
+      <button class="mini-btn" onclick="document.getElementById('musicBox').style.display='none'">❌ बंद करें</button>
+    </div>
+  </div>
+
+  <div class="chips">
+    <span class="chip" onclick="quickAsk('मेरा नाम [आपका नाम] है')">🧠 नाम याद रखो</span>
+    <span class="chip" onclick="quickAsk('ये याद रखो कि मुझे कोडिंग पसंद है')">💡 कुछ सिखाओ</span>
+    <span class="chip" onclick="quickAsk('मुझे क्या-क्या याद है?')">🧠 मेमोरी देखो</span>
+    <span class="chip" onclick="quickAsk('एक गाना बजाओ')">🎵 गाना सुनो</span>
+    <span class="chip" onclick="quickAsk('बैटरी कितनी है')">🔋 बैटरी</span>
+  </div>
+
+  <div class="chat-box" id="chatBox">
+    <div class="msg bot-msg">नमस्ते बॉस! अब मेरे पास परमानेंट मेमोरी और लर्निंग ब्रेन है। आप मुझे अपना नाम बता सकते हैं या कोई भी बात हमेशा के लिए याद रखने को कह सकते हैं!</div>
+  </div>
+
+  <div class="input-area">
+    <input type="text" id="userInput" placeholder="कमांड लिखें या Hey JARVIS बोलें..." onkeypress="if(event.key==='Enter') sendMessage()">
+    <button class="action mic" onclick="startVoiceOnce()">🎤</button>
+    <button class="action" onclick="sendMessage()">Send</button>
+  </div>
+
+<script>
+  let chatHistory = JSON.parse(localStorage.getItem("jarvis_ultimate_mem") || "[]");
+  let autoVoice = true;
+  let deepVoice = true;
+  let liveMode = false;
+  let wakeMode = false;
+  let wakeRec = null;
+  let torchTrack = null;
+  const chatBox = document.getElementById("chatBox");
+
+  function renderSavedHistory() {
+    if (chatHistory.length > 0) {
+      chatBox.innerHTML = "";
+      chatHistory.forEach(m => appendMessage(m.role === "user" ? "user" : "bot", m.content, m.link, m.link_text, false));
+    }
+  }
+
+  function quickAsk(txt) {
+    document.getElementById("userInput").value = txt;
+    sendMessage();
+  }
+
+  function toggleAutoVoice() {
+    autoVoice = !autoVoice;
+    const btn = document.getElementById("voiceToggle");
+    btn.innerText = autoVoice ? "🔊" : "🔇";
+    btn.classList.toggle("active", autoVoice);
+  }
+
+  function toggleVoiceStyle() {
+    deepVoice = !deepVoice;
+    const btn = document.getElementById("voiceStyleBtn");
+    btn.innerText = deepVoice ? "🤖 Deep Voice" : "🗣️ Normal Voice";
+    btn.classList.toggle("active", deepVoice);
+  }
+
+  function toggleMusicPlayer() {
+    const box = document.getElementById("musicBox");
+    const isVisible = box.style.display === "block";
+    box.style.display = isVisible ? "none" : "block";
+    if (!isVisible) {
+      document.getElementById("audioPlayer").play();
+    } else {
+      document.getElementById("audioPlayer").pause();
+    }
+  }
+
+  async function toggleFlashlight() {
+    try {
+      if (!torchTrack) {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        torchTrack = stream.getVideoTracks()[0];
+        if (!torchTrack.getCapabilities().torch) return;
+      }
+      const newTorchState = !torchTrack.getSettings().torch;
+      await torchTrack.applyConstraints({ advanced: [{ torch: newTorchState }] });
+      appendMessage("bot", newTorchState ? "🔦 फ्लैशलाइट ऑन!" : "🔦 फ्लैशलाइट ऑफ!");
+    } catch (e) {}
+  }
+
+  async function checkBatteryInfo() {
+    if ("getBattery" in navigator) {
+      try {
+        const battery = await navigator.getBattery();
+        const level = Math.round(battery.level * 100);
+        appendMessage("bot", `🔋 बैटरी लेवल ${level}% है।`);
+        if (autoVoice) speakText(`Battery level is ${level} percent`);
+        return;
+      } catch (e) {}
+    }
+  }
+
+  function toggleLiveMode() {
+    liveMode = !liveMode;
+    const btn = document.getElementById("liveBtn");
+    const orb = document.getElementById("orb");
+    btn.innerText = liveMode ? "🟢 Live: ON" : "🎙️ Live: OFF";
+    btn.classList.toggle("live-on", liveMode);
+    orb.classList.toggle("live-active", liveMode || wakeMode);
+    if (liveMode) { autoVoice = true; startVoiceOnce(); }
+    else { window.speechSynthesis.cancel(); }
+  }
+
+  function playBeep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine"; osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.1, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.15);
+    } catch(e) {}
+  }
+
+  function toggleWakeMode() {
+    wakeMode = !wakeMode;
+    const btn = document.getElementById("wakeBtn");
+    const orb = document.getElementById("orb");
+    btn.innerText = wakeMode ? "🟢 Hey JARVIS: ON" : "👂 Hey JARVIS: OFF";
+    btn.classList.toggle("live-on", wakeMode);
+    orb.classList.toggle("live-active", liveMode || wakeMode);
+    if (wakeMode) { startWakeListener(); }
+    else if (wakeRec) { try { wakeRec.stop(); } catch(e) {} }
+  }
+
+  function startWakeListener() {
+    if (!wakeMode) return;
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) return;
+    wakeRec = new SpeechRec();
+    wakeRec.lang = "en-IN";
+    wakeRec.continuous = false;
+    wakeRec.interimResults = false;
+
+    wakeRec.onresult = (e) => {
+      const heard = e.results[0][0].transcript.toLowerCase();
+      if (heard.includes("jarvis") || heard.includes("जार्विस")) {
+        playBeep();
+        const afterWake = heard.replace(/hey jarvis|okay jarvis|jarvis|जार्विस/g, "").trim();
+        if (afterWake.length > 2) {
+          document.getElementById("userInput").value = afterWake;
+          sendMessage();
+        } else {
+          speakText("Ji boss, boliye?", () => startWakeListener());
+        }
+      } else if (wakeMode) {
+        setTimeout(startWakeListener, 200);
+      }
+    };
+    wakeRec.onerror = () => { if (wakeMode) setTimeout(startWakeListener, 500); };
+    wakeRec.onend = () => { if (wakeMode && !liveMode) setTimeout(startWakeListener, 300); };
+    try { wakeRec.start(); } catch(e) {}
+  }
+
+  function speakText(text, onDone = null) {
+    if (!("speechSynthesis" in window)) { if (onDone) onDone(); return; }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = /[ऀ-ॿ]/.test(text) ? "hi-IN" : "en-IN";
+    utter.pitch = deepVoice ? 0.78 : 1.0;
+    utter.rate = deepVoice ? 0.96 : 1.0;
+    utter.onend = () => { if (onDone) onDone(); };
+    utter.onerror = () => { if (onDone) onDone(); };
+    window.speechSynthesis.speak(utter);
+  }
+
+  function appendMessage(sender, text, link = null, linkText = null, save = true) {
+    const div = document.createElement("div");
+    div.className = "msg " + (sender === "user" ? "user-msg" : "bot-msg");
+    div.innerText = text;
+
+    if (sender === "bot") {
+      const actions = document.createElement("div");
+      actions.className = "msg-actions";
+
+      const copyBtn = document.createElement("button");
+      copyBtn.className = "mini-btn";
+      copyBtn.innerText = "📋 Copy";
+      copyBtn.onclick = () => {
+        navigator.clipboard.writeText(text);
+        copyBtn.innerText = "✅ Copied";
+        setTimeout(() => copyBtn.innerText = "📋 Copy", 1200);
+      };
+      actions.appendChild(copyBtn);
+
+      const speakBtn = document.createElement("button");
+      speakBtn.className = "mini-btn";
+      speakBtn.innerText = "🔊 सुनें";
+      speakBtn.onclick = () => speakText(text);
+      actions.appendChild(speakBtn);
+
+      if (link) {
+        const a = document.createElement("a");
+        a.className = "mini-btn";
+        a.href = link;
+        a.target = "_blank";
+        a.innerText = "🔗 " + (linkText || "खोलें");
+        actions.appendChild(a);
+      }
+      div.appendChild(actions);
+    }
+
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    if (save) {
+      chatHistory.push({ role: sender === "user" ? "user" : "assistant", content: text, link, link_text: linkText });
+      if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+      localStorage.setItem("jarvis_ultimate_mem", JSON.stringify(chatHistory));
+    }
+  }
+
+  function clearChat() {
+    chatHistory = [];
+    localStorage.removeItem("jarvis_ultimate_mem");
+    chatBox.innerHTML = '<div class="msg bot-msg">मेमोरी साफ कर दी गई है!</div>';
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById("userInput");
+    const mode = document.getElementById("mode").value;
+    const text = input.value.trim();
+    if (!text) return;
+
+    appendMessage("user", text);
+    input.value = "";
+
+    const loadingDiv = document.createElement("div");
+    loadingDiv.className = "msg bot-msg";
+    loadingDiv.innerText = "सोच रहा हूँ...";
+    chatBox.appendChild(loadingDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    try {
+      const res = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text, mode: mode, history: chatHistory })
+      });
+      const data = await res.json();
+      chatBox.removeChild(loadingDiv);
+      
+      appendMessage("bot", data.reply, data.link, data.link_text);
+
+      if (data.action === "open_player") toggleMusicPlayer();
+      else if (data.action === "flash_on" || data.action === "flash_off") toggleFlashlight();
+      else if (data.action === "check_battery") checkBatteryInfo();
+
+      if (autoVoice || liveMode || wakeMode) {
+        if (data.action !== "check_battery" && data.action !== "open_player") {
+          speakText(data.reply, () => {
+            if (liveMode) setTimeout(startVoiceOnce, 400);
+            else if (wakeMode) setTimeout(startWakeListener, 500);
+          });
+        }
+      }
+    } catch (e) {
+      chatBox.removeChild(loadingDiv);
+      appendMessage("bot", "सर्वर से संपर्क टूट गया है।");
+    }
+  }
+
+  function startVoiceOnce() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) return;
+    const rec = new SpeechRec();
+    rec.lang = "hi-IN";
+    rec.onresult = (e) => {
+      document.getElementById("userInput").value = e.results[0][0].transcript;
+      sendMessage();
+    };
+    rec.onerror = () => { if (liveMode) setTimeout(startVoiceOnce, 1000); };
+    rec.start();
+  }
+
+  renderSavedHistory();
+</script>
+</body>
+</html>
