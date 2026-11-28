@@ -24,12 +24,20 @@ jobs:
           node-version: '20'
 
       - name: Install Dependencies
-        run: npm install
+        run: npm install --legacy-peer-deps
 
-      - name: Sync Capacitor
-        run: npx cap sync android
+      - name: Build Web Assets
+        run: npm run build --if-present
 
-      - name: Build Debug APK (For Chrome Download)
+      - name: Prepare and Sync Capacitor Android
+        run: |
+          if [ ! -d "android" ]; then
+            npm install @capacitor/android --no-save --legacy-peer-deps
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
