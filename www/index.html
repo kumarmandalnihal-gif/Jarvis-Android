@@ -86,6 +86,38 @@
     background: #2563eb; color: #fff; font-weight: 600; cursor: pointer;
   }
   button.mic { background: #0d9488; }
+
+  /* JARVIS responsive chat layout */
+  html, body {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  body {
+    min-height: 0;
+    padding: 8px 10px;
+    gap: 0;
+  }
+  .top-bar, .controls, .chips, #musicBox, .chat-box, .input-area {
+    flex-shrink: 0;
+  }
+  .chat-box {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    margin-bottom: 8px;
+    overscroll-behavior: contain;
+  }
+  .input-area {
+    flex: 0 0 auto;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  @media (max-height: 600px) {
+    .chips { display: none; }
+    .controls { max-height: 76px; overflow-y: auto; }
+  }
+
 </style>
 </head>
 <body>
@@ -136,8 +168,18 @@
     <div class="msg bot-msg">नमस्ते बॉस! अब मेरे पास परमानेंट मेमोरी और लर्निंग ब्रेन है। आप मुझे अपना नाम बता सकते हैं या कोई भी बात हमेशा के लिए याद रखने को कह सकते हैं!</div>
   </div>
 
+  <div id="imagePreview" style="display:none; width:100%; max-width:520px; padding:8px; margin-bottom:6px; background:#172033; border-radius:12px;">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <img id="previewImage" alt="चुनी गई फोटो" style="width:76px; height:76px; object-fit:cover; border-radius:8px;">
+      <span style="flex:1; color:#fff; font-size:13px;">फोटो चुनी गई है</span>
+      <button class="action" type="button" onclick="removeSelectedImage()">✕</button>
+    </div>
+  </div>
+
   <div class="input-area">
-    <input type="text" id="userInput" placeholder="कमांड लिखें या Hey JARVIS बोलें..." onkeypress="if(event.key==='Enter') sendMessage()">
+    <button class="action" type="button" onclick="document.getElementById('imagePicker').click()">＋</button>
+    <input type="file" id="imagePicker" accept="image/*" hidden onchange="previewSelectedImage(event)">
+    <input type="text" id="userInput" placeholder="JARVIS से कुछ पूछें..." onkeypress="if(event.key==='Enter') sendMessage()">
     <button class="action mic" onclick="startVoiceOnce()">🎤</button>
     <button class="action" onclick="sendMessage()">Send</button>
   </div>
@@ -288,6 +330,45 @@
     utter.onend = () => { if (onDone) onDone(); };
     utter.onerror = () => { if (onDone) onDone(); };
     window.speechSynthesis.speak(utter);
+  }
+
+  let selectedImageUrl = null;
+
+  function previewSelectedImage(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("कृपया फोटो चुनें।");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      alert("फोटो 10 MB से छोटी चुनें।");
+      event.target.value = "";
+      return;
+    }
+
+    removeSelectedImage();
+
+    selectedImageUrl = URL.createObjectURL(file);
+    document.getElementById("previewImage").src = selectedImageUrl;
+    document.getElementById("imagePreview").style.display = "block";
+  }
+
+  function removeSelectedImage() {
+    if (selectedImageUrl) URL.revokeObjectURL(selectedImageUrl);
+    selectedImageUrl = null;
+
+    const preview = document.getElementById("previewImage");
+    if (preview) preview.removeAttribute("src");
+
+    const box = document.getElementById("imagePreview");
+    if (box) box.style.display = "none";
+
+    const picker = document.getElementById("imagePicker");
+    if (picker) picker.value = "";
   }
 
   function appendMessage(sender, text, link = null, linkText = null, save = true) {
