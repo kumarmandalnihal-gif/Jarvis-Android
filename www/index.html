@@ -118,9 +118,131 @@
     .controls { max-height: 76px; overflow-y: auto; }
   }
 
+
+/* JARVIS_DASHBOARD_V1 */
+.dash-launch {
+  position:fixed; top:12px; right:12px; z-index:9000;
+  background:#12345a; color:white; border:1px solid #3984c9;
+  border-radius:22px; padding:10px 14px; font-weight:bold;
+  box-shadow:0 3px 15px #0008;
+}
+.dash-overlay {
+  display:none; position:fixed; inset:0; z-index:9998;
+  background:rgba(0,5,18,.94); overflow-y:auto; padding:18px;
+}
+.dash-panel {
+  width:100%; max-width:520px; margin:35px auto 20px;
+  color:#eef6ff; background:#081a32; border:1px solid #24517c;
+  border-radius:18px; padding:17px; box-shadow:0 10px 35px #0009;
+}
+.dash-head {display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.dash-close {background:#263f60;color:white;border:0;border-radius:10px;padding:9px 13px}
+.dash-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dash-card {
+  background:#102b4b;border:1px solid #28547d;border-radius:13px;
+  padding:13px;min-height:112px;color:#eef6ff;
+}
+.dash-card h3 {font-size:15px;margin-bottom:7px}
+.dash-card p {font-size:12px;line-height:1.45;color:#bfd4e9}
+.dash-card button,.dash-action {
+  margin-top:9px;background:#1762a0;color:white;border:0;
+  border-radius:9px;padding:8px 10px;font-size:12px;
+}
+.dash-note {
+  width:100%;min-height:100px;margin-top:9px;padding:10px;
+  border-radius:10px;border:1px solid #42688c;background:#061326;
+  color:white;resize:vertical;
+}
+
+/* ASSISTANT_CENTER_UI */
+.assistant-field {
+  box-sizing:border-box;width:100%;margin:7px 0;padding:10px;
+  border-radius:9px;border:1px solid #42688c;
+  background:#061326;color:white;font-size:13px;
+}
+.assistant-list {margin-top:10px;display:grid;gap:7px}
+.assistant-list-item {
+  padding:9px;background:#081f39;border:1px solid #28547d;
+  border-radius:9px;font-size:12px;overflow-wrap:anywhere;
+}
+.assistant-list-item button {
+  margin:7px 5px 0 0;background:#1762a0;color:white;
+  border:0;border-radius:7px;padding:6px 9px;font-size:11px;
+}
+.assistant-muted {font-size:12px;color:#bfd4e9}
+
+.dash-status {
+  margin-top:12px;padding:11px;background:#0b2542;
+  border:1px solid #244d73;border-radius:10px;
+  font-size:13px;line-height:1.5;white-space:pre-wrap;
+}
+@media(max-width:360px){.dash-grid{grid-template-columns:1fr}}
+
+
+
+/* JARVIS_MEDIA_STUDIO_CSS */
+.media-studio-panel {
+  display:none; margin-top:14px; padding:14px;
+  background:#0b2542; border:1px solid #3984c9;
+  border-radius:13px; color:#eef6ff;
+}
+.media-studio-panel input,
+.media-studio-panel select,
+.media-studio-panel textarea {
+  box-sizing:border-box; width:100%; margin:7px 0;
+  padding:11px; color:white; background:#061326;
+  border:1px solid #42688c; border-radius:9px;
+}
+.media-studio-panel button {
+  margin:7px 5px 4px 0; padding:10px 13px;
+  color:white; background:#1762a0; border:0;
+  border-radius:9px;
+}
+.media-studio-panel .media-hint {
+  color:#bfd4e9; font-size:12px; line-height:1.5;
+}
+
+
+/* MEDIA_STUDIO_PREVIEW */
+#mediaStudioPreview {
+  display:none; width:100%; max-height:420px;
+  margin-top:12px; background:#000; border-radius:12px;
+}
+
+/* DEMO_ACCOUNT_MANAGER_CSS */
+.demo-manager-overlay {
+  display:none; position:fixed; inset:0; z-index:10001;
+  background:rgba(0,5,18,.97); overflow-y:auto; padding:18px;
+}
+.demo-manager-panel {
+  width:100%; max-width:520px; margin:25px auto;
+  color:#eef6ff; background:#081a32; border:1px solid #24517c;
+  border-radius:18px; padding:17px; box-shadow:0 10px 35px #0009;
+}
+.demo-manager-panel input,.demo-manager-panel textarea,
+.demo-manager-panel select {
+  box-sizing:border-box; width:100%; margin:7px 0; padding:11px;
+  color:white; background:#061326; border:1px solid #42688c;
+  border-radius:9px;
+}
+.demo-manager-panel button {
+  margin:5px 4px 5px 0; padding:9px 12px;
+  color:white; background:#1762a0; border:0; border-radius:9px;
+}
+.demo-content-item {
+  margin-top:12px; padding:12px; background:#102b4b;
+  border:1px solid #28547d; border-radius:12px;
+  overflow-wrap:anywhere;
+}
+.demo-content-item p {font-size:13px; line-height:1.5; color:#bfd4e9}
+.demo-status-actions {display:flex; flex-wrap:wrap; gap:4px}
+
 </style>
 </head>
 <body>
+<!-- JARVIS_DASHBOARD_V1 -->
+<button class="dash-launch" onclick="openJarvisDashboard()">☰ Dashboard</button>
+
   <div class="top-bar">
     <div class="brand">
       <div class="orb" id="orb"></div>
@@ -320,16 +442,64 @@
     try { wakeRec.start(); } catch(e) {}
   }
 
+  let virajAudio = null;
+
   function speakText(text, onDone = null) {
-    if (!("speechSynthesis" in window)) { if (onDone) onDone(); return; }
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = /[ऀ-ॿ]/.test(text) ? "hi-IN" : "en-IN";
-    utter.pitch = deepVoice ? 0.78 : 1.0;
-    utter.rate = deepVoice ? 0.96 : 1.0;
-    utter.onend = () => { if (onDone) onDone(); };
-    utter.onerror = () => { if (onDone) onDone(); };
-    window.speechSynthesis.speak(utter);
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      if (onDone) onDone();
+    };
+
+    const fallback = () => {
+      if (virajAudio) {
+        virajAudio.pause();
+        virajAudio = null;
+      }
+      if (!("speechSynthesis" in window)) { finish(); return; }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = /[ऀ-ॿ]/.test(text) ? "hi-IN" : "en-IN";
+      utter.pitch = deepVoice ? 0.78 : 1.0;
+      utter.rate = deepVoice ? 0.96 : 1.0;
+      utter.onend = finish;
+      utter.onerror = finish;
+      window.speechSynthesis.speak(utter);
+    };
+
+    if (!text) { finish(); return; }
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (virajAudio) {
+      virajAudio.pause();
+      virajAudio = null;
+    }
+
+    fetch("http://127.0.0.1:5000/voice", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: String(text) })
+    })
+    .then(res => {
+      if (!res.ok) throw new Error("Viraj Voice unavailable");
+      return res.blob();
+    })
+    .then(blob => {
+      if (!blob.size) throw new Error("Empty audio");
+      const audioUrl = URL.createObjectURL(blob);
+      const audio = new Audio(audioUrl);
+      virajAudio = audio;
+
+      const cleanup = () => {
+        URL.revokeObjectURL(audioUrl);
+        if (virajAudio === audio) virajAudio = null;
+      };
+
+      audio.onended = () => { cleanup(); finish(); };
+      audio.onerror = () => { cleanup(); fallback(); };
+      audio.play().catch(() => { cleanup(); fallback(); });
+    })
+    .catch(fallback);
   }
 
   let selectedImageUrl = null;
@@ -439,7 +609,7 @@
     chatBox.scrollTop = chatBox.scrollHeight;
 
     try {
-      const res = await fetch("/chat", {
+      const res = await fetch("http://127.0.0.1:5000/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: text, mode: mode, history: chatHistory })
@@ -480,7 +650,1243 @@
     rec.start();
   }
 
-  renderSavedHistory();
+
+// JARVIS_DASHBOARD_V1
+function openJarvisDashboard() {
+  const panel = document.getElementById("jarvisDashboard");
+  if (panel) panel.style.display = "block";
+  dashLoadNote();
+  dashLoadAssistantCenter();
+}
+function closeJarvisDashboard() {
+  const panel = document.getElementById("jarvisDashboard");
+  if (panel) panel.style.display = "none";
+}
+function dashStatus(message) {
+  const box = document.getElementById("dashStatus");
+  if (box) box.textContent = message;
+}
+function dashOpenChat() {
+  closeJarvisDashboard();
+  const input = document.getElementById("userInput");
+  if (input) input.focus();
+}
+function dashOpenVoice() {
+  closeJarvisDashboard();
+  const btn = document.getElementById("liveBtn");
+  if (btn) btn.click();
+  else dashStatus("Voice बटन मौजूदा स्क्रीन पर नहीं मिला।");
+}
+function dashOpenGallery() {
+  closeJarvisDashboard();
+  const picker = document.getElementById("imagePicker");
+  if (picker) picker.click();
+  else dashStatus("Gallery picker अभी उपलब्ध नहीं है।");
+}
+function dashOpenYouTube() {
+  window.open("https://www.youtube.com/", "_blank");
+}
+function dashOpenFiles() {
+  const picker = document.getElementById("dashFilePicker");
+  if (picker) picker.click();
+}
+function dashSaveNote() {
+  const area = document.getElementById("dashNote");
+  if (!area) return;
+  try {
+    localStorage.setItem("jarvis_dashboard_note", area.value);
+    dashStatus("आपका नोट इसी डिवाइस में सेव हो गया है।");
+  } catch (e) {
+    dashStatus("नोट सेव नहीं हो पाया। डिवाइस की Storage जाँचें।");
+  }
+}
+function dashLoadNote() {
+  const area = document.getElementById("dashNote");
+  if (area) area.value = localStorage.getItem("jarvis_dashboard_note") || "";
+}
+function dashFileSelected(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const name = file.name.toLowerCase();
+  if (/\.(txt|md|csv)$/i.test(name)) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const content = String(reader.result || "");
+      dashStatus("फाइल पढ़ ली गई: " + file.name + "\n\n" + content.slice(0, 3500));
+    };
+    reader.onerror = () => dashStatus("फाइल पढ़ने में समस्या आई।");
+    reader.readAsText(file);
+  } else if (name.endsWith(".pdf")) {
+    dashStatus("PDF चुनी गई: " + file.name +
+      "\nअभी केवल फाइल चयन उपलब्ध है। PDF पढ़ने का इंजन अगले चरण में जोड़ा जाएगा।");
+  } else {
+    dashStatus("फाइल चुनी गई: " + file.name +
+      "\nइस फाइल प्रकार को अभी पढ़ने की सुविधा नहीं जोड़ी गई है।");
+  }
+  event.target.value = "";
+}
+function dashMeetingInfo() {
+  dashStatus("Meeting Assistant\n\n• मीटिंग के नोट्स लिखें।\n• मुख्य बिंदु और काम की सूची तैयार करें।\n• रिकॉर्डिंग अभी चालू नहीं है। किसी भी रिकॉर्डिंग के लिए सभी संबंधित लोगों की अनुमति जरूरी होगी।");
+}
+function dashCallInfo() {
+  dashStatus("Call Assistant\n\n• कॉल से पहले सवालों की सूची तैयार करें।\n• कॉल के बाद अपने नोट्स सेव करें।\n• यह फीचर अपने आप कॉल रिकॉर्ड या मॉनिटर नहीं करता।");
+}
+function dashStockInfo() {
+  dashStatus("Stock Assistant\n\nअभी लाइव मार्केट डेटा कनेक्ट नहीं है। आगे शैक्षिक जानकारी और बाजार की अवधारणाएँ समझाने का विकल्प जोड़ा जाएगा। यह ट्रेडिंग या खरीद-बिक्री नहीं करेगा।");
+}
+
+
+// ASSISTANT_CENTER_UI_V1
+const ASSISTANT_API = "http://127.0.0.1:5000";
+
+async function assistantCenterRequest(path, options = {}) {
+  const response = await fetch(ASSISTANT_API + path, {
+    ...options,
+    headers: {
+      ...(options.body ? {"Content-Type": "application/json"} : {}),
+      ...(options.headers || {})
+    }
+  });
+  const data = await response.json();
+  if (!response.ok || data.ok === false) {
+    throw new Error(data.error || "Assistant Center request failed");
+  }
+  return data;
+}
+
+function assistantMakeButton(label, handler) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  button.onclick = handler;
+  return button;
+}
+
+function assistantClearList(list) {
+  while (list.firstChild) list.removeChild(list.firstChild);
+}
+
+async function dashLoadAssistantCenter() {
+  try {
+    await Promise.all([
+      dashLoadProfile(),
+      dashLoadMemories(),
+      dashLoadTasks()
+    ]);
+    dashStatus("Memory, Profile और Task Planner लोड हो गए।");
+  } catch (error) {
+    dashStatus("Assistant Center लोड नहीं हुआ: " + error.message);
+  }
+}
+
+// PERSONAL PROFILE
+async function dashLoadProfile() {
+  const data = await assistantCenterRequest("/assistant/profile");
+  const profile = data.profile || {};
+  document.getElementById("dashProfileName").value =
+    profile.display_name || "";
+  document.getElementById("dashProfilePrefs").value =
+    (profile.preferences && profile.preferences.notes) || "";
+}
+
+async function dashSaveProfile() {
+  try {
+    const display_name =
+      document.getElementById("dashProfileName").value.trim();
+    const notes =
+      document.getElementById("dashProfilePrefs").value.trim();
+
+    await assistantCenterRequest("/assistant/profile", {
+      method: "POST",
+      body: JSON.stringify({
+        display_name,
+        preferences: {notes}
+      })
+    });
+    dashStatus("Personal Profile सेव हो गई।");
+  } catch (error) {
+    dashStatus("Profile सेव नहीं हुई: " + error.message);
+  }
+}
+
+// MEMORY
+async function dashLoadMemories() {
+  const query = document.getElementById("dashMemorySearch").value.trim();
+  const data = await assistantCenterRequest(
+    "/assistant/memory" + (query ? "?q=" + encodeURIComponent(query) : "")
+  );
+  const list = document.getElementById("dashMemoryList");
+  assistantClearList(list);
+
+  if (!data.items || !data.items.length) {
+    const empty = document.createElement("div");
+    empty.className = "assistant-muted";
+    empty.textContent = "अभी कोई Memory नहीं मिली।";
+    list.appendChild(empty);
+    return;
+  }
+
+  data.items.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "assistant-list-item";
+
+    const content = document.createElement("div");
+    content.textContent = "[" + item.category + "] " + item.content;
+    row.appendChild(content);
+
+    row.appendChild(assistantMakeButton("हटाएँ", async () => {
+      try {
+        await assistantCenterRequest("/assistant/memory/" + item.id, {
+          method: "DELETE"
+        });
+        await dashLoadMemories();
+        dashStatus("Memory हटा दी गई।");
+      } catch (error) {
+        dashStatus("Memory नहीं हटी: " + error.message);
+      }
+    }));
+    list.appendChild(row);
+  });
+}
+
+async function dashSaveMemory() {
+  try {
+    const content = document.getElementById("dashMemoryContent").value.trim();
+    const category =
+      document.getElementById("dashMemoryCategory").value.trim() || "general";
+
+    if (!content) {
+      dashStatus("पहले Memory में जानकारी लिखें।");
+      return;
+    }
+
+    await assistantCenterRequest("/assistant/memory", {
+      method: "POST",
+      body: JSON.stringify({content, category})
+    });
+
+    document.getElementById("dashMemoryContent").value = "";
+    await dashLoadMemories();
+    dashStatus("नई Memory सेव हो गई।");
+  } catch (error) {
+    dashStatus("Memory सेव नहीं हुई: " + error.message);
+  }
+}
+
+// TASK PLANNER
+async function dashLoadTasks() {
+  const data = await assistantCenterRequest("/assistant/tasks");
+  const list = document.getElementById("dashTaskList");
+  assistantClearList(list);
+
+  if (!data.items || !data.items.length) {
+    const empty = document.createElement("div");
+    empty.className = "assistant-muted";
+    empty.textContent = "अभी कोई Task नहीं है।";
+    list.appendChild(empty);
+    return;
+  }
+
+  data.items.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "assistant-list-item";
+
+    const content = document.createElement("div");
+    content.textContent =
+      item.title +
+      (item.details ? "\n" + item.details : "") +
+      (item.due_date ? "\nतारीख: " + item.due_date : "") +
+      "\nस्थिति: " + item.status;
+    row.appendChild(content);
+
+    if (item.status !== "done") {
+      row.appendChild(assistantMakeButton("पूरा करें", async () => {
+        try {
+          await assistantCenterRequest("/assistant/tasks/" + item.id, {
+            method: "PATCH",
+            body: JSON.stringify({status: "done"})
+          });
+          await dashLoadTasks();
+          dashStatus("Task पूरा चिह्नित कर दिया गया।");
+        } catch (error) {
+          dashStatus("Task अपडेट नहीं हुआ: " + error.message);
+        }
+      }));
+    }
+
+    row.appendChild(assistantMakeButton("हटाएँ", async () => {
+      try {
+        await assistantCenterRequest("/assistant/tasks/" + item.id, {
+          method: "DELETE"
+        });
+        await dashLoadTasks();
+        dashStatus("Task हटा दिया गया।");
+      } catch (error) {
+        dashStatus("Task नहीं हटा: " + error.message);
+      }
+    }));
+    list.appendChild(row);
+  });
+}
+
+async function dashAddTask() {
+  try {
+    const title = document.getElementById("dashTaskTitle").value.trim();
+    const details = document.getElementById("dashTaskDetails").value.trim();
+    const due_date = document.getElementById("dashTaskDue").value;
+
+    if (!title) {
+      dashStatus("Task का नाम लिखें।");
+      return;
+    }
+
+    await assistantCenterRequest("/assistant/tasks", {
+      method: "POST",
+      body: JSON.stringify({title, details, due_date})
+    });
+
+    document.getElementById("dashTaskTitle").value = "";
+    document.getElementById("dashTaskDetails").value = "";
+    document.getElementById("dashTaskDue").value = "";
+    await dashLoadTasks();
+    dashStatus("नया Task सेव हो गया।");
+  } catch (error) {
+    dashStatus("Task सेव नहीं हुआ: " + error.message);
+  }
+}
+
+// DEMO_ACCOUNT_MANAGER_V1 — BACKEND CONNECTED
+const DEMO_API = "http://127.0.0.1:5000";
+let demoAccounts = [];
+let activeDemoId = "";
+
+async function demoRequest(path, options = {}) {
+  const response = await fetch(DEMO_API + path, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+  const data = await response.json();
+  if (!response.ok || !data.ok) {
+    throw new Error(data.error || "Backend request failed");
+  }
+  return data;
+}
+
+function demoActiveAccount() {
+  return demoAccounts.find(a => String(a.id) === String(activeDemoId)) || null;
+}
+
+async function demoRefresh() {
+  try {
+    const result = await demoRequest("/social/demo-profiles");
+    if (!result.profiles.length) {
+      await demoRequest("/social/demo-profiles", {
+        method: "POST",
+        body: JSON.stringify({name: "मेरा Demo Profile"})
+      });
+      return await demoRefresh();
+    }
+
+    demoAccounts = result.profiles.map(p => ({...p, items: []}));
+
+    if (!demoAccounts.some(a => String(a.id) === String(activeDemoId))) {
+      activeDemoId = String(demoAccounts[0].id);
+    }
+
+    const account = demoActiveAccount();
+    if (account) {
+      const content = await demoRequest(
+        "/social/demo-profiles/" + account.id + "/content"
+      );
+      account.items = content.items.map(item => ({
+        ...item,
+        createdAt: item.created_at,
+        status: item.status === "AwaitingApproval"
+          ? "Awaiting Approval" : item.status
+      }));
+    }
+
+    demoRender();
+    demoStatus("Backend से Demo डेटा सफलतापूर्वक लोड हुआ।");
+  } catch (e) {
+    demoStatus("Backend कनेक्शन नहीं हुआ: " + e.message +
+      " | Termux में JARVIS server चालू करें।");
+  }
+}
+
+function demoLoadData() {
+  demoRefresh();
+}
+
+function demoSaveData() {
+  return true;
+}
+
+async function openDemoManager() {
+  const panel = document.getElementById("demoManagerPanel");
+  if (panel) panel.style.display = "block";
+  await demoRefresh();
+}
+
+function closeDemoManager() {
+  const panel = document.getElementById("demoManagerPanel");
+  if (panel) panel.style.display = "none";
+}
+
+async function demoCreateAccount() {
+  const field = document.getElementById("demoAccountName");
+  const name = (field ? field.value : "").trim().slice(0, 40);
+  if (!name) {
+    demoStatus("पहले Demo Profile का नाम लिखें।");
+    return;
+  }
+  try {
+    const result = await demoRequest("/social/demo-profiles", {
+      method: "POST",
+      body: JSON.stringify({name})
+    });
+    activeDemoId = String(result.profile.id);
+    if (field) field.value = "";
+    await demoRefresh();
+    demoStatus("नया Demo Profile Backend में सेव हो गया।");
+  } catch (e) {
+    demoStatus("Profile सेव नहीं हुआ: " + e.message);
+  }
+}
+
+async function demoSwitchAccount(id) {
+  activeDemoId = String(id);
+  await demoRefresh();
+}
+
+async function demoAddContent() {
+  const account = demoActiveAccount();
+  const titleField = document.getElementById("demoContentTitle");
+  const topicField = document.getElementById("demoContentTopic");
+  const title = (titleField ? titleField.value : "").trim().slice(0, 160);
+  const topic = (topicField ? topicField.value : "").trim().slice(0, 500);
+  const platform = (document.getElementById("demoPlatformSelect") || {}).value || "Other";
+
+  if (!account) {
+    demoStatus("पहले Demo Profile चुनें।");
+    return;
+  }
+  if (!title || !topic) {
+    demoStatus("कंटेंट का शीर्षक और विषय दोनों लिखें।");
+    return;
+  }
+
+  try {
+    await demoRequest("/social/demo-profiles/" + account.id + "/content", {
+      method: "POST",
+      body: JSON.stringify({title, topic, platform})
+    });
+    titleField.value = "";
+    topicField.value = "";
+    await demoRefresh();
+    demoStatus("कंटेंट Backend डेटाबेस में सेव हो गया।");
+  } catch (e) {
+    demoStatus("कंटेंट सेव नहीं हुआ: " + e.message);
+  }
+}
+
+async function demoSetStatus(itemId, status) {
+  const account = demoActiveAccount();
+  if (!account) return;
+  const backendStatus = status === "Awaiting Approval"
+    ? "AwaitingApproval" : status;
+
+  try {
+    await demoRequest(
+      "/social/demo-profiles/" + account.id + "/content/" + itemId,
+      {
+        method: "PATCH",
+        body: JSON.stringify({status: backendStatus})
+      }
+    );
+    await demoRefresh();
+    demoStatus("Demo स्टेटस अपडेट: " + status);
+  } catch (e) {
+    demoStatus("स्टेटस अपडेट नहीं हुआ: " + e.message);
+  }
+}
+
+async function demoUploadCheck(itemId) {
+  const account = demoActiveAccount();
+  if (!account) return;
+  try {
+    const result = await demoRequest(
+      "/social/demo-profiles/" + account.id +
+      "/content/" + itemId + "/upload-check",
+      {method: "POST", body: JSON.stringify({})}
+    );
+    demoStatus(result.message + " | Approved: " + result.approved);
+  } catch (e) {
+    demoStatus("Demo Check विफल: " + e.message);
+  }
+}
+
+function demoStatus(message) {
+  const box = document.getElementById("demoManagerStatus");
+  if (box) box.textContent = message;
+}
+
+function demoRender() {
+  const select = document.getElementById("demoAccountSelect");
+  const list = document.getElementById("demoContentList");
+  if (!select || !list) return;
+
+  select.innerHTML = "";
+  demoAccounts.forEach(account => {
+    const option = document.createElement("option");
+    option.value = account.id;
+    option.textContent = account.name;
+    option.selected = String(account.id) === String(activeDemoId);
+    select.appendChild(option);
+  });
+
+  const account = demoActiveAccount();
+  list.innerHTML = "";
+  if (!account || !account.items.length) {
+    list.textContent = "इस Demo Profile में अभी कोई कंटेंट नहीं है।";
+    return;
+  }
+
+  account.items.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "demo-content-item";
+    const heading = document.createElement("strong");
+    heading.textContent = item.title;
+    const topic = document.createElement("p");
+    topic.textContent = item.topic || "";
+    const platform = document.createElement("p");
+    platform.textContent = "Demo प्लेटफॉर्म: " + (item.platform || "Other");
+    const status = document.createElement("p");
+    status.textContent = "स्थिति: " + item.status + " • " +
+      (item.createdAt || item.created_at || "");
+
+    const actions = document.createElement("div");
+    actions.className = "demo-status-actions";
+
+    ["Generated", "Edited", "Awaiting Approval", "Approved"].forEach(value => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = value;
+      button.addEventListener("click", () => demoSetStatus(item.id, value));
+      actions.appendChild(button);
+    });
+
+    const uploadCheck = document.createElement("button");
+    uploadCheck.type = "button";
+    uploadCheck.textContent = "Demo Upload Check";
+    uploadCheck.addEventListener("click", () => demoUploadCheck(item.id));
+    actions.appendChild(uploadCheck);
+
+    card.append(heading, topic, platform, status, actions);
+    list.appendChild(card);
+  });
+}
+
+function demoInit() {
+  demoRefresh();
+}
+
+function dashBriefing() {
+  dashStatus("Daily Briefing\n\nआज की तारीख: " + new Date().toLocaleDateString() +
+    "\n\nलाइव मौसम, समाचार और बाजार अपडेट अभी कनेक्ट नहीं हैं। इन्हें बाद में सुरक्षित तरीके से जोड़ा जाएगा।");
+}
+
+renderSavedHistory();
+
+// JARVIS MEDIA STUDIO FRONTEND
+async function openMediaStudio() {
+  const panel = document.getElementById("mediaStudioPanel");
+  const status = document.getElementById("mediaStudioStatus");
+  panel.style.display = "block";
+  status.textContent = "Media Studio की स्थिति जाँची जा रही है...";
+  try {
+    const response = await fetch("http://127.0.0.1:5000/media-studio/status");
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || "Status unavailable");
+    document.getElementById("mediaStudioMode").value = data.selected_mode || "hybrid";
+    status.textContent = "Media Studio तैयार है। Local rendering उपलब्ध है। Cloud generation अभी उपलब्ध नहीं है।";
+  } catch (error) {
+    status.textContent = "Backend से संपर्क नहीं हुआ: " + error.message;
+  }
+}
+
+function closeMediaStudio() {
+  document.getElementById("mediaStudioPanel").style.display = "none";
+}
+
+async function mediaStudioStart() {
+  const status = document.getElementById("mediaStudioStatus");
+  const fileInput = document.getElementById("mediaStudioVideo");
+  const file = fileInput.files && fileInput.files[0];
+  const mode = document.getElementById("mediaStudioMode").value;
+  const profile = document.getElementById("mediaStudioProfile").value;
+  const textOverlay = document.getElementById("mediaStudioText").value;
+
+  if (!file) {
+    status.textContent = "पहले फोन से एक वीडियो चुनें।";
+    return;
+  }
+  if (file.size > 200 * 1024 * 1024) {
+    status.textContent = "वीडियो 200 MB से बड़ा है।";
+    return;
+  }
+
+  try {
+    status.textContent = "AI Mode सेव हो रहा है...";
+    const modeResponse = await fetch("http://127.0.0.1:5000/media-studio/mode", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({mode: mode})
+    });
+    const modeData = await modeResponse.json();
+    if (!modeResponse.ok || !modeData.ok) {
+      throw new Error(modeData.error || "Mode save failed");
+    }
+
+    status.textContent = "वीडियो अपलोड हो रहा है...";
+    const form = new FormData();
+    form.append("video", file, file.name);
+
+    const uploadResponse = await fetch("http://127.0.0.1:5000/media-studio/upload", {
+      method: "POST",
+      body: form
+    });
+    const uploadData = await uploadResponse.json();
+    if (!uploadResponse.ok || !uploadData.ok) {
+      throw new Error(uploadData.error || "Upload failed");
+    }
+
+    status.textContent = "वीडियो अपलोड हो गया। अब रेंडर हो रहा है...";
+    const renderResponse = await fetch("http://127.0.0.1:5000/media-studio/render", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        input: uploadData.input,
+        text: textOverlay,
+        profile: profile
+      })
+    });
+    const renderData = await renderResponse.json();
+    if (!renderResponse.ok || !renderData.ok) {
+      throw new Error(renderData.error || "Render failed");
+    }
+
+    status.textContent =
+      "वीडियो सफलतापूर्वक बन गया!\n" +
+      "फाइल: " + renderData.output + "\n" +
+      "आकार: " + renderData.width + " × " + renderData.height + "\n" +
+      "फोल्डर: ~/JARVIS/" + renderData.output;
+
+    const preview = document.getElementById("mediaStudioPreview");
+    const filename = renderData.output.split("/").pop();
+    preview.src = "http://127.0.0.1:5000/media-studio/preview/" +
+      encodeURIComponent(filename);
+    preview.style.display = "block";
+    preview.load();
+  } catch (error) {
+    status.textContent = "काम पूरा नहीं हुआ: " + error.message;
+  }
+}
+
+
+// JARVIS SOCIAL PIPELINE FRONTEND
+window.jarvisSocialContentId = null;
+
+async function mediaStudioSocialStart() {
+  const status = document.getElementById("mediaStudioStatus");
+  const approveButton = document.getElementById("mediaStudioApproveButton");
+  const fileInput = document.getElementById("mediaStudioVideo");
+  const file = fileInput.files && fileInput.files[0];
+
+  const title = document.getElementById("socialStudioTitle").value.trim();
+  const topic = document.getElementById("socialStudioTopic").value.trim();
+  const platform = document.getElementById("socialStudioPlatform").value;
+  const format = document.getElementById("socialStudioFormat").value;
+  const profile = document.getElementById("mediaStudioProfile").value;
+  const overlay = document.getElementById("mediaStudioText").value.trim();
+
+  window.jarvisSocialContentId = null;
+  approveButton.disabled = true;
+
+  if (!title || !topic) {
+    status.textContent = "कंटेंट का शीर्षक और विषय लिखें।";
+    return;
+  }
+  if (!file) {
+    status.textContent = "पहले फोन से वीडियो चुनें।";
+    return;
+  }
+  if (file.size > 200 * 1024 * 1024) {
+    status.textContent = "वीडियो 200 MB से बड़ा है।";
+    return;
+  }
+
+  const base = "http://127.0.0.1:5000";
+
+  try {
+    status.textContent = "1/5 कंटेंट रिकॉर्ड बनाया जा रहा है...";
+    const createResponse = await fetch(base + "/social/content", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        title: title,
+        topic: topic,
+        platforms: [platform],
+        video_formats: [format]
+      })
+    });
+    const createData = await createResponse.json();
+    if (!createResponse.ok || !createData.ok) {
+      throw new Error(createData.error || "Content creation failed");
+    }
+    const contentId = createData.id;
+
+    status.textContent = "2/5 वीडियो अपलोड हो रहा है...";
+    const form = new FormData();
+    form.append("video", file, file.name);
+    const uploadResponse = await fetch(base + "/media-studio/upload", {
+      method: "POST",
+      body: form
+    });
+    const uploadData = await uploadResponse.json();
+    if (!uploadResponse.ok || !uploadData.ok) {
+      throw new Error(uploadData.error || "Upload failed");
+    }
+
+    status.textContent = "3/5 वीडियो कंटेंट से जोड़ा जा रहा है...";
+    const filename = uploadData.input.split("/").pop();
+    const attachResponse = await fetch(
+      base + "/media-studio/attach-content/" + contentId,
+      {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({filename: filename})
+      }
+    );
+    const attachData = await attachResponse.json();
+    if (!attachResponse.ok || !attachData.ok) {
+      throw new Error(attachData.error || "Video attach failed");
+    }
+
+    status.textContent = "4/5 AI Pipeline स्क्रिप्ट और एडिट प्लान तैयार कर रहा है...";
+    const pipelineResponse = await fetch(base + "/social/pipeline/run", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        topic: topic,
+        platform: platform,
+        video_format: format,
+        language: "Hindi",
+        duration_seconds: 40,
+        item_id: contentId
+      })
+    });
+    const pipelineData = await pipelineResponse.json();
+    if (!pipelineResponse.ok || !pipelineData.ok) {
+      throw new Error(pipelineData.error || "Pipeline failed");
+    }
+
+    status.textContent = "5/5 वीडियो रेंडर हो रहा है...";
+    const renderResponse = await fetch(
+      base + "/media-studio/render-content/" + contentId,
+      {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          profile: profile,
+          text: overlay || topic
+        })
+      }
+    );
+    const renderData = await renderResponse.json();
+    if (!renderResponse.ok || !renderData.ok) {
+      throw new Error(renderData.error || "Render failed");
+    }
+
+    window.jarvisSocialContentId = contentId;
+    const preview = document.getElementById("mediaStudioPreview");
+    preview.src = base + renderData.preview_url;
+    preview.style.display = "block";
+    preview.load();
+
+    approveButton.disabled = false;
+    status.textContent =
+      "वीडियो तैयार है। पहले Preview देखकर जाँचें।\n" +
+      "Content ID: " + contentId + "\n" +
+      "आकार: " + renderData.width + " × " + renderData.height +
+      "\nस्थिति: मंजूरी की प्रतीक्षा। अभी कुछ प्रकाशित नहीं होगा।";
+  } catch (error) {
+    status.textContent = "Pipeline पूरा नहीं हुआ: " + error.message;
+  }
+}
+
+async function mediaStudioApproveSocialContent() {
+  const status = document.getElementById("mediaStudioStatus");
+  const id = window.jarvisSocialContentId;
+  if (!id) {
+    status.textContent = "पहले वीडियो तैयार करें और Preview देखें।";
+    return;
+  }
+
+  if (!window.confirm("क्या आपने Preview देखकर इस कंटेंट को मंजूरी दे दी है?")) {
+    return;
+  }
+
+  const button = document.getElementById("mediaStudioApproveButton");
+  button.disabled = true;
+  try {
+    const response = await fetch(
+      "http://127.0.0.1:5000/social/content/" + id + "/approve",
+      {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({confirmation: "I_APPROVE_THIS_CONTENT"})
+      }
+    );
+    const data = await response.json();
+    if (!response.ok || !data.ok) {
+      throw new Error(data.error || "Approval failed");
+    }
+    status.textContent =
+      "कंटेंट मंजूर हो गया।\nस्थिति: Approved\n" +
+      "Publishing: बंद है। सोशल मीडिया पर कुछ प्रकाशित नहीं हुआ।";
+  } catch (error) {
+    button.disabled = false;
+    status.textContent = "मंजूरी नहीं हो सकी: " + error.message;
+  }
+}
+
 </script>
+
+<div id="jarvisDashboard" class="dash-overlay">
+  <section class="dash-panel">
+    <div class="dash-head">
+      <div>
+        <h2>🤖 JARVIS ULTIMATE</h2>
+        <small>Smart Feature Dashboard</small>
+      </div>
+      <button class="dash-close" onclick="closeJarvisDashboard()">✕ बंद</button>
+    </div>
+
+    <div class="dash-grid">
+      <div class="dash-card">
+        <h3>🧠 AI Chat System</h3>
+        <p>Offline Tools, Qwen और आगे Cloud AI Integration</p>
+        <button onclick="dashOpenChat()">Chat खोलें</button>
+      </div>
+      <div class="dash-card">
+        <h3>🎙️ Voice Assistant</h3>
+        <p>मौजूदा Live Voice और Hey JARVIS सुविधाएँ</p>
+        <button onclick="dashOpenVoice()">Live Voice खोलें</button>
+      </div>
+      <div class="dash-card">
+        <h3>🖼️ Gallery & Photo AI</h3>
+        <p>डिवाइस से फोटो चुनें। Image AI आगे जोड़ा जाएगा।</p>
+        <button onclick="dashOpenGallery()">फोटो चुनें</button>
+      </div>
+      <div class="dash-card">
+        <h3>📄 PDF & Files</h3>
+        <p>Text, Markdown, CSV पढ़ना; PDF इंजन आगे जुड़ेगा।</p>
+        <button onclick="dashOpenFiles()">फाइल चुनें</button>
+      </div>
+      <div class="dash-card">
+        <h3>💻 Coding Assistant</h3>
+        <p>कोड समझने और लिखने में सहायता।</p>
+        <button onclick="dashOpenChat()">Coding पूछें</button>
+      </div>
+      <div class="dash-card">
+        <h3>▶️ YouTube Assistant</h3>
+        <p>YouTube खोलकर वीडियो खोजें।</p>
+        <button onclick="dashOpenYouTube()">YouTube खोलें</button>
+      </div>
+      <div class="dash-card">
+        <h3>📝 Smart Notes</h3>
+        <p>आपके नोट इसी डिवाइस में सेव होंगे।</p>
+        <textarea id="dashNote" class="dash-note" placeholder="यहाँ अपना नोट लिखें..."></textarea>
+        <button onclick="dashSaveNote()">नोट सेव करें</button>
+      </div>
+      <div class="dash-card">
+        <h3>📅 Daily Briefing</h3>
+        <p>दैनिक जानकारी का शुरुआती पैनल।</p>
+        <button onclick="dashBriefing()">खोलें</button>
+      </div>
+      <div class="dash-card">
+        <h3>🤝 Meeting Assistant</h3>
+        <p>मीटिंग नोट्स और काम की सूची।</p>
+        <button onclick="dashMeetingInfo()">खोलें</button>
+      </div>
+      <div class="dash-card">
+        <h3>📞 Call Assistant</h3>
+        <p>कॉल की तैयारी और अपने नोट्स।</p>
+        <button onclick="dashCallInfo()">खोलें</button>
+      </div>
+      <div class="dash-card">
+        <h3>📈 Stock Assistant</h3>
+        <p>शैक्षिक जानकारी; लाइव डेटा अभी नहीं।</p>
+        <button onclick="dashStockInfo()">खोलें</button>
+      </div>
+      <div class="dash-card">
+        <h3>🌐 Cloud AI</h3>
+        <p>OmniRoute, Gemini और Online Voice बाद में जोड़े जाएँगे। API Key अभी नहीं।</p>
+        <button onclick="dashStatus('Cloud AI अभी बंद है। API configuration अंतिम चरण में होगी।')">स्थिति देखें</button>
+      </div>
+
+<div class="dash-card" id="mediaStudioCard">
+  <h3>🎬 AI Media Studio</h3>
+  <p>फोन से वीडियो चुनें, टेक्स्ट जोड़ें और MP4 रेंडर करें।</p>
+  <button onclick="openMediaStudio()">Media Studio खोलें</button>
+</div>
+
+<!-- DEMO_ACCOUNT_MANAGER_CARD -->
+      <div class="dash-card">
+        <h3>🧠 Personal Memory</h3>
+        <p>जानकारी सेव करें और बाद में खोजें।</p>
+        <input id="dashMemoryCategory" class="assistant-field"
+          maxlength="40" placeholder="Category (जैसे personal)">
+        <textarea id="dashMemoryContent" class="assistant-field"
+          maxlength="3000" rows="3" placeholder="क्या याद रखना है?"></textarea>
+        <button onclick="dashSaveMemory()">Memory सेव करें</button>
+        <input id="dashMemorySearch" class="assistant-field"
+          placeholder="Memory खोजें..." oninput="dashLoadMemories()">
+        <button onclick="dashLoadMemories()">Refresh</button>
+        <div id="dashMemoryList" class="assistant-list"></div>
+      </div>
+
+      <div class="dash-card">
+        <h3>👤 Personal Profile</h3>
+        <p>अपना नाम और पसंद सेव करें।</p>
+        <input id="dashProfileName" class="assistant-field"
+          maxlength="80" placeholder="आपका नाम">
+        <textarea id="dashProfilePrefs" class="assistant-field"
+          rows="3" placeholder="आपकी पसंद और प्राथमिकताएँ"></textarea>
+        <button onclick="dashSaveProfile()">Profile सेव करें</button>
+        <button onclick="dashLoadProfile()">Profile Refresh</button>
+      </div>
+
+      <div class="dash-card">
+        <h3>📋 Task Planner</h3>
+        <p>अपने काम जोड़ें और पूरा होने पर टिक करें।</p>
+        <input id="dashTaskTitle" class="assistant-field"
+          maxlength="200" placeholder="काम का नाम">
+        <textarea id="dashTaskDetails" class="assistant-field"
+          rows="2" placeholder="काम की जानकारी"></textarea>
+        <input id="dashTaskDue" class="assistant-field" type="date">
+        <button onclick="dashAddTask()">Task जोड़ें</button>
+        <button onclick="dashLoadTasks()">Refresh</button>
+        <div id="dashTaskList" class="assistant-list"></div>
+      </div>
+    </div>
+
+    <div id="dashStatus" class="dash-status">JARVIS Dashboard तैयार है। किसी फीचर को चुनें।</div>
+
+  <div id="mediaStudioPanel" class="media-studio-panel">
+    <h3>🎬 JARVIS AI Media Studio</h3>
+    <p class="media-hint">वीडियो अपलोड करके उस पर टेक्स्ट जोड़ें और MP4 बनाएँ।</p>
+
+    <label for="mediaStudioMode">AI Mode</label>
+    <select id="mediaStudioMode">
+      <option value="local">Local AI</option>
+      <option value="cloud">Cloud AI (अभी जनरेशन उपलब्ध नहीं)</option>
+      <option value="hybrid">Hybrid AI</option>
+    </select>
+
+    <label for="mediaStudioVideo">फोन से वीडियो चुनें</label>
+    <input id="mediaStudioVideo" type="file"
+      accept="video/mp4,video/quicktime,video/webm,video/x-matroska,.mp4,.mov,.m4v,.webm,.mkv">
+
+    <label for="mediaStudioProfile">वीडियो आकार</label>
+    <select id="mediaStudioProfile">
+      <option value="vertical_720">Vertical 720 × 1280</option>
+      <option value="vertical_1080">Vertical 1080 × 1920</option>
+      <option value="landscape_720">Landscape 1280 × 720</option>
+      <option value="landscape_1080">Landscape 1920 × 1080</option>
+      <option value="square_720">Square 720 × 720</option>
+      <option value="square_1080">Square 1080 × 1080</option>
+      <option value="portrait_4_5">Portrait 1080 × 1350</option>
+    </select>
+
+    <label for="mediaStudioText">वीडियो पर टेक्स्ट</label>
+    <textarea id="mediaStudioText" maxlength="1000" rows="3"
+      placeholder="यहाँ हिंदी या अन्य टेक्स्ट लिखें..."></textarea>
+
+    <button onclick="mediaStudioStart()">अपलोड और वीडियो रेंडर करें</button>
+
+    <hr>
+    <h3>📱 Social Pipeline</h3>
+    <p class="media-hint">कंटेंट बनाएँ, वीडियो रेंडर करें और Preview देखकर मंजूरी दें।</p>
+
+    <label for="socialStudioTitle">कंटेंट का शीर्षक</label>
+    <input id="socialStudioTitle" type="text" maxlength="120"
+      placeholder="वीडियो का शीर्षक">
+
+    <label for="socialStudioTopic">वीडियो का विषय</label>
+    <textarea id="socialStudioTopic" rows="3" maxlength="2000"
+      placeholder="वीडियो किस विषय पर है?"></textarea>
+
+    <label for="socialStudioPlatform">प्लेटफॉर्म</label>
+    <select id="socialStudioPlatform">
+      <option value="youtube">YouTube</option>
+      <option value="instagram">Instagram</option>
+      <option value="facebook">Facebook</option>
+      <option value="tiktok">TikTok</option>
+      <option value="x">X</option>
+      <option value="linkedin">LinkedIn</option>
+      <option value="pinterest">Pinterest</option>
+      <option value="snapchat">Snapchat</option>
+      <option value="other">Other</option>
+    </select>
+
+    <label for="socialStudioFormat">वीडियो फॉर्मेट</label>
+    <select id="socialStudioFormat">
+      <option value="youtube_shorts">YouTube Shorts</option>
+      <option value="youtube_long">YouTube Long</option>
+      <option value="instagram_reel">Instagram Reel</option>
+      <option value="instagram_story">Instagram Story</option>
+      <option value="facebook_reel">Facebook Reel</option>
+      <option value="vertical_video">Vertical Video</option>
+      <option value="square_video">Square Video</option>
+      <option value="landscape_video">Landscape Video</option>
+      <option value="other">Other</option>
+    </select>
+
+    <button onclick="mediaStudioSocialStart()">Social Pipeline चलाएँ</button>
+    <button id="mediaStudioApproveButton"
+      onclick="mediaStudioApproveSocialContent()" disabled>
+      Preview देखकर मंजूरी दें
+    </button>
+    <video id="mediaStudioPreview" controls playsinline
+      style="display:none;width:100%;max-height:420px;margin-top:12px;background:#000;border-radius:12px;">
+    </video>
+
+    <button onclick="closeMediaStudio()">बंद करें</button>
+    <div id="mediaStudioStatus" class="dash-status">
+      Media Studio तैयार है। वीडियो चुनें।
+    </div>
+  </div>
+
+  <input id="dashFilePicker" type="file"
+      accept=".pdf,.txt,.md,.csv,text/plain,text/markdown,text/csv,application/pdf"
+      style="display:none" onchange="dashFileSelected(event)">
+  </section>
+</div>
+
+
+<!-- DEMO_ACCOUNT_MANAGER_PANEL -->
+<div id="demoManagerPanel" class="demo-manager-overlay">
+  <div class="demo-manager-panel">
+    <div class="dash-head">
+      <h2>👤 Demo Account Manager</h2>
+      <button onclick="closeDemoManager()">✕ बंद करें</button>
+    </div>
+
+    <p>यह स्थानीय Demo व्यवस्था है। वास्तविक सोशल मीडिया अकाउंट कनेक्ट नहीं हैं।</p>
+
+    <h3>Demo Profile चुनें</h3>
+    <select id="demoAccountSelect" onchange="demoSwitchAccount(this.value)"></select>
+
+    <h3>नया Demo Profile</h3>
+    <input id="demoAccountName" type="text" maxlength="40"
+      placeholder="Profile का नाम लिखें">
+    <button onclick="demoCreateAccount()">+ Profile बनाएँ</button>
+
+    <hr>
+    <h3>नया कंटेंट बनाएँ</h3>
+    <input id="demoContentTitle" type="text" maxlength="120"
+      placeholder="कंटेंट का शीर्षक">
+    <textarea id="demoContentTopic" rows="3"
+      placeholder="कंटेंट का विषय या विवरण"></textarea>
+
+    <label for="demoPlatformSelect">Demo प्लेटफॉर्म चुनें</label>
+    <select id="demoPlatformSelect">
+      <option value="YouTube">YouTube Demo</option>
+      <option value="Instagram">Instagram Demo</option>
+      <option value="Facebook">Facebook Demo</option>
+      <option value="Other">Other Demo</option>
+    </select>
+
+    <button onclick="demoAddContent()">कंटेंट सेव करें</button>
+
+    <h3>इस Profile का कंटेंट</h3>
+    <div id="demoContentList"></div>
+    <div id="demoManagerStatus" class="dash-status">
+      Demo Manager तैयार है।
+    </div>
+  </div>
+</div>
+
+
+<style>
+#jarvisAuthOverlay {
+  position:fixed; inset:0; z-index:99999;
+  display:none; align-items:center; justify-content:center;
+  padding:22px; background:rgba(2,8,25,.97);
+  font-family:inherit;
+}
+#jarvisAuthCard {
+  width:100%; max-width:390px; padding:25px;
+  border:1px solid #24518a; border-radius:20px;
+  background:linear-gradient(145deg,#101e3c,#071329);
+  color:#fff; box-shadow:0 15px 55px #0009;
+}
+#jarvisAuthCard h2 {text-align:center;margin:0 0 8px}
+#jarvisAuthCard p {text-align:center;color:#a9bddc}
+#jarvisAuthCard input {
+  box-sizing:border-box;width:100%;margin:9px 0;padding:14px;
+  border-radius:10px;border:1px solid #34557f;
+  background:#071329;color:white;font-size:16px;
+}
+#jarvisAuthCard button {
+  width:100%;padding:13px;margin-top:10px;border:0;
+  border-radius:10px;background:#1676dc;color:white;
+  font-size:16px;font-weight:bold;
+}
+#jarvisAuthCard button.secondary {background:#263957}
+#jarvisAuthError {color:#ff9999!important;min-height:22px}
+</style>
+
+<div id="jarvisAuthOverlay">
+  <div id="jarvisAuthCard">
+    <h2>JARVIS ULTIMATE</h2>
+    <p id="jarvisAuthSubtitle">अपने अकाउंट में Login करें</p>
+    <form id="jarvisAuthForm">
+      <input id="jarvisAuthUsername" autocomplete="username"
+        placeholder="Username" minlength="3" maxlength="32" required>
+      <input id="jarvisAuthPassword" type="password"
+        autocomplete="current-password" placeholder="Password (कम से कम 12 अक्षर)"
+        minlength="12" maxlength="128" required>
+      <button id="jarvisAuthSubmit" type="submit">Login</button>
+    </form>
+    <button id="jarvisAuthSwitch" class="secondary" type="button">
+      नया अकाउंट बनाएँ
+    </button>
+    <p id="jarvisAuthError"></p>
+  </div>
+</div>
+
+<script>
+/* JARVIS_AUTH_UI_V1 */
+(function () {
+  const API = "http://127.0.0.1:5000";
+  const TOKEN_KEY = "jarvis_auth_token";
+  const nativeFetch = window.fetch.bind(window);
+  let registerMode = false;
+
+  const overlay = document.getElementById("jarvisAuthOverlay");
+  const form = document.getElementById("jarvisAuthForm");
+  const errorBox = document.getElementById("jarvisAuthError");
+  const submit = document.getElementById("jarvisAuthSubmit");
+  const switchButton = document.getElementById("jarvisAuthSwitch");
+
+  function showAuth(message) {
+    overlay.style.display = "flex";
+    errorBox.textContent = message || "";
+  }
+
+  function hideAuth() {
+    overlay.style.display = "none";
+    errorBox.textContent = "";
+  }
+
+  function updateMode() {
+    document.getElementById("jarvisAuthSubtitle").textContent =
+      registerMode ? "नया अकाउंट बनाएँ" : "अपने अकाउंट में Login करें";
+    submit.textContent = registerMode ? "Register" : "Login";
+    switchButton.textContent = registerMode
+      ? "पहले से अकाउंट है? Login करें"
+      : "नया अकाउंट बनाएँ";
+    document.getElementById("jarvisAuthPassword").autocomplete =
+      registerMode ? "new-password" : "current-password";
+  }
+
+  switchButton.addEventListener("click", function () {
+    registerMode = !registerMode;
+    updateMode();
+    errorBox.textContent = "";
+  });
+
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    errorBox.textContent = "";
+    submit.disabled = true;
+
+    const username = document.getElementById("jarvisAuthUsername").value.trim();
+    const password = document.getElementById("jarvisAuthPassword").value;
+
+    try {
+      const endpoint = registerMode ? "/auth/register" : "/auth/login";
+      const response = await nativeFetch(API + endpoint, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({username, password})
+      });
+      const data = await response.json();
+
+      if (!response.ok || !data.ok || !data.token) {
+        throw new Error(data.error || "Login असफल हुआ");
+      }
+
+      localStorage.setItem(TOKEN_KEY, data.token);
+      hideAuth();
+      location.reload();
+    } catch (error) {
+      errorBox.textContent = error.message || "कनेक्शन में समस्या";
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : input.url;
+    const options = init ? {...init} : {};
+    const headers = new Headers(
+      options.headers || (input instanceof Request ? input.headers : undefined)
+    );
+
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (token && !url.includes("/auth/login") &&
+        !url.includes("/auth/register")) {
+      headers.set("Authorization", "Bearer " + token);
+    }
+
+    options.headers = headers;
+    const response = await nativeFetch(input, options);
+
+    if (response.status === 401 &&
+        !url.includes("/auth/login") &&
+        !url.includes("/auth/register")) {
+      localStorage.removeItem(TOKEN_KEY);
+      showAuth("आपका Login समाप्त हो गया है। दोबारा Login करें।");
+    }
+    return response;
+  };
+
+  updateMode();
+
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (!token) {
+    showAuth("");
+  } else {
+    nativeFetch(API + "/auth/me", {
+      headers: {"Authorization": "Bearer " + token}
+    }).then(function (response) {
+      if (!response.ok) {
+        localStorage.removeItem(TOKEN_KEY);
+        showAuth("कृपया दोबारा Login करें।");
+      }
+    }).catch(function () {
+      showAuth("Backend से संपर्क नहीं हो पाया।");
+    });
+  }
+})();
+</script>
+
 </body>
 </html>
